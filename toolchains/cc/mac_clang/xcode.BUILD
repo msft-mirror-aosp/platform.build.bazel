@@ -9,6 +9,28 @@ load(
 
 package(default_visibility = ["@toolchain_hub//:__subpackages__"])
 
+exports_files(
+    [
+        "SDKs/MacOSX.sdk/usr/include/stdio.h",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "sdk_files",
+    srcs = glob(
+        [
+            "SDKs/MacOSX.sdk/usr/include/**",
+            "SDKs/MacOSX.sdk/System/Library/Frameworks/AudioToolbox.framework/**",
+            "SDKs/MacOSX.sdk/System/Library/Frameworks/CoreAudio.framework/**",
+            "SDKs/MacOSX.sdk/System/Library/Frameworks/CoreFoundation.framework/**",
+            "SDKs/MacOSX.sdk/System/Library/Frameworks/CoreServices.framework/**",
+        ],
+        allow_empty = True,
+    ),
+    visibility = ["//visibility:public"],
+)
+
 sysroot(
     name = "sdk",
     all_files = glob(

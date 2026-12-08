@@ -10,6 +10,21 @@ load("@rules_cc//cc:defs.bzl", "cc_toolchain")
 
 package(default_visibility = ["//visibility:public"])
 
+alias(
+    name = "xcode_sdk",
+    actual = "@xcode_tools//:sdk",
+)
+
+alias(
+    name = "xcode_sdk_files",
+    actual = "@xcode_tools//:sdk_files",
+)
+
+alias(
+    name = "xcode_sdk_marker",
+    actual = "@xcode_tools//:SDKs/MacOSX.sdk/usr/include/stdio.h",
+)
+
 toolchain(
     name = "mig_toolchain",
     exec_compatible_with = [

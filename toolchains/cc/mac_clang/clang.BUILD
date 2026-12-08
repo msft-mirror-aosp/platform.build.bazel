@@ -20,15 +20,26 @@ load(
 
 package(default_visibility = ["@toolchain_hub//:__subpackages__"])
 
+_tool_runtime_libs = glob(
+    [
+        "lib/libc++*.dylib",
+        "lib/libedit*.dylib",
+        "lib/libLTO*.dylib",
+        "lib/libunwind*.dylib",
+        "lib/libxml2*.dylib",
+    ],
+    allow_empty = True,
+)
+
 filegroup(
     name = "llvm_cov",
-    srcs = ["bin/llvm-cov"],
+    srcs = ["bin/llvm-cov"] + _tool_runtime_libs,
     visibility = ["//visibility:public"],
 )
 
 filegroup(
     name = "llvm_profdata",
-    srcs = ["bin/llvm-profdata"],
+    srcs = ["bin/llvm-profdata"] + _tool_runtime_libs,
     visibility = ["//visibility:public"],
 )
 
@@ -38,6 +49,7 @@ cc_tool(
         "gcov",
         "llvm-cov",
     ],
+    runfiles = _tool_runtime_libs,
     tool = ":bin/llvm-cov",
     visibility = ["//visibility:public"],
 )
@@ -45,6 +57,7 @@ cc_tool(
 cc_tool(
     name = "llvm-profdata",
     applied_actions = ["llvm-profdata"],
+    runfiles = _tool_runtime_libs,
     tool = ":bin/llvm-profdata",
     visibility = ["//visibility:public"],
 )
@@ -70,7 +83,7 @@ cc_tool(
             "bin/llvm-config",
             "bin/llvm-cfi-verify",
         ],
-    ),
+    ) + _tool_runtime_libs,
     tool = select({
         "@goldfish_build//toolchains/cc:is_bootstrap": ":bin/clang",
         "//conditions:default": "@goldfish_build//toolchains/cc:wrapper",
@@ -99,7 +112,7 @@ cc_tool(
             "bin/llvm-config",
             "bin/llvm-cfi-verify",
         ],
-    ),
+    ) + _tool_runtime_libs,
     tool = select({
         "@goldfish_build//toolchains/cc:is_bootstrap": ":bin/clang++",
         "//conditions:default": "@goldfish_build//toolchains/cc:wrapper",
@@ -109,13 +122,14 @@ cc_tool(
 cc_tool(
     name = "archiver",
     applied_actions = ARCHIVER_ACTIONS,
+    runfiles = _tool_runtime_libs,
     tool = ":bin/llvm-ar",
 )
 
 cc_tool(
     name = "strip",
     applied_actions = [ACTION_NAMES.strip],
-    runfiles = [":bin/llvm-objcopy"],
+    runfiles = [":bin/llvm-objcopy"] + _tool_runtime_libs,
     tool = ":bin/llvm-strip",
 )
 
@@ -125,13 +139,14 @@ cc_tool(
     args = [
         "--linker=parallel",
     ],
+    runfiles = _tool_runtime_libs,
     tool = ":bin/dsymutil",
 )
 
 cc_tool(
     name = "clang-tidy",
     applied_actions = ["clang-tidy"],
-    runfiles = glob(["bin/clang-tidy*"]),
+    runfiles = glob(["bin/clang-tidy*"]) + _tool_runtime_libs,
     tool = ":bin/clang-tidy",
 )
 
@@ -175,6 +190,36 @@ filegroup(
         "bin/llvm-ranlib",
         "bin/llvm-strings",
         "bin/llvm-strip",
-    ],
+    ] + _tool_runtime_libs,
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "binutils_files",
+    srcs = [
+        "bin/llvm-nm",
+        "bin/llvm-objdump",
+        "bin/llvm-readelf",
+        "bin/llvm-readobj",
+    ] + _tool_runtime_libs,
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "syntax_check_files",
+    srcs = [
+        "bin/clang",
+        "bin/clang++",
+        "bin/ld64.lld",
+        "bin/lld",
+    ] + glob(
+        [
+            "bin/clang-2*",
+            "include/c++/v1/**",
+            "lib/clang/*/include/**",
+            "lib/clang/*/lib/darwin/*",
+        ],
+        allow_empty = True,
+    ) + _tool_runtime_libs,
     visibility = ["//visibility:public"],
 )
