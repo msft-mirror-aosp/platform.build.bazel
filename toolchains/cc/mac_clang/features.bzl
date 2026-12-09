@@ -232,7 +232,7 @@ libraries_to_link_feature = feature(
                                     name = "libraries_to_link.type",
                                     value = "versioned_dynamic_library",
                                 ),
-                                flags = ["-l:%{libraries_to_link.name}"],
+                                flags = ["%{libraries_to_link.path}"],
                             ),
                             flag_group(
                                 expand_if_equal = variable_with_value(
